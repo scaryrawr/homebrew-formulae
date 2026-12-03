@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-stable_formulae() {
+stable_formulae()
+{
   if [[ -z "$1" ]]
   then
     return
@@ -19,8 +20,14 @@ stable_formulae() {
   printf '%s' "${result}"
 }
 
-testing_formulae="$(stable_formulae "${TESTING_FORMULAE?}")"
-added_formulae="$(stable_formulae "${ADDED_FORMULAE?}")"
+testing_formulae="$(
+  set -e
+  stable_formulae "${TESTING_FORMULAE?}"
+)"
+added_formulae="$(
+  set -e
+  stable_formulae "${ADDED_FORMULAE?}"
+)"
 if [[ -n "${testing_formulae}" || -n "${DELETED_FORMULAE?}" ]]
 then
   brew test-bot --only-formulae \

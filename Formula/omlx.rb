@@ -73,6 +73,7 @@ class Omlx < Formula
       odie "--with-custom-kernel requires full Xcode with the Metal toolchain" unless MacOS::Xcode.installed?
 
       developer_dir = MacOS::Xcode.prefix
+      developer_dir_env = ("DEVELOPER_DIR=" + developer_dir.to_s).shellescape
       toolchain_bin = buildpath/"homebrew-toolchain"
       toolchain_bin.mkpath
       metal_compiler = toolchain_bin/"metal"
@@ -80,7 +81,7 @@ class Omlx < Formula
                        "/usr/bin/xcrun", "-sdk", "macosx", "metal", "-help", out: File::NULL)
         metal_compiler.write <<~SH
           #!/bin/sh
-          exec /usr/bin/env #{("DEVELOPER_DIR=" + developer_dir.to_s).shellescape} /usr/bin/xcrun -sdk macosx metal "$@"
+          exec /usr/bin/env #{developer_dir_env} /usr/bin/xcrun -sdk macosx metal "$@"
         SH
         chmod 0755, metal_compiler
       else
@@ -112,7 +113,7 @@ class Omlx < Formula
             exit 64
           fi
         done
-        exec /usr/bin/env #{("DEVELOPER_DIR=" + developer_dir.to_s).shellescape} /usr/bin/xcrun "$@"
+        exec /usr/bin/env #{developer_dir_env} /usr/bin/xcrun "$@"
       SH
       chmod 0755, toolchain_bin/"xcrun"
       ENV.prepend_path "PATH", toolchain_bin
@@ -183,10 +184,12 @@ class Omlx < Formula
       "import site; print(site.getsitepackages()[0])").chomp
     cohere_ext = Dir["#{site_packages}/cohere_melody/cohere_melody*.so"].first
     odie "cohere_melody extension not found" if cohere_ext.nil?
-    rewrite_dylib_id cohere_ext, "#{opt_prefix}/#{Pathname.new(cohere_ext).relative_path_from(prefix)}"
+    cohere_rel = Pathname.new(cohere_ext).relative_path_from(prefix)
+    rewrite_dylib_id cohere_ext, "#{opt_prefix}/#{cohere_rel}"
     watchfiles_ext = Dir["#{site_packages}/watchfiles/_rust_notify*.so"].first
     if watchfiles_ext
-      rewrite_dylib_id watchfiles_ext, "#{opt_prefix}/#{Pathname.new(watchfiles_ext).relative_path_from(prefix)}"
+      watchfiles_rel = Pathname.new(watchfiles_ext).relative_path_from(prefix)
+      rewrite_dylib_id watchfiles_ext, "#{opt_prefix}/#{watchfiles_rel}"
     end
     rewrite_install_name "#{site_packages}/mlx/lib/libmlx.dylib",
                          "@rpath/libjaccl.dylib",
