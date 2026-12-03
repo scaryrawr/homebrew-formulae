@@ -12,7 +12,11 @@ module OmlxFormulaHarness
   # Supplies the Homebrew presence predicates used by formula methods.
   module ObjectExtensions
     def blank?
-      respond_to?(:empty?) ? empty? : !self
+      if respond_to?(:empty?)
+        empty?
+      else
+        !self
+      end
     end
 
     def present?
