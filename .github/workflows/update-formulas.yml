@@ -74,6 +74,13 @@ jobs:
         run: |
           python scripts/update-devpod.py
 
+      - name: Update openmono casks
+        id: update-openmono
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/update-openmono.py
+
       - name: Check for changes
         id: check-changes
         run: |
@@ -100,15 +107,15 @@ jobs:
 
           # Add and commit changes
           git add .
-          git commit -m "chore: update formula versions"
+          git commit -m "chore: update formula and cask versions"
 
           # Push the branch
           git push origin "$BRANCH_NAME"
 
           # Create pull request using GitHub CLI
           gh pr create \
-            --title "chore: update formula versions" \
-            --body "Automated update of formula versions to latest releases.
+            --title "chore: update formula and cask versions" \
+            --body "Automated update of formula and cask versions to latest releases.
 
           This PR was automatically created by the update workflow." \
             --head "$BRANCH_NAME" \

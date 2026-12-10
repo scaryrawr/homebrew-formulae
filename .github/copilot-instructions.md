@@ -6,6 +6,9 @@
 # Test syntax for all formulae
 brew test-bot --only-tap-syntax
 
+# Test style for all casks
+brew style Casks/
+
 # Build and install a single formula from source
 brew install --build-from-source Formula/<formula>.rb
 
@@ -27,7 +30,8 @@ afterward.
 This is a Homebrew tap with automated version updates:
 
 - **Formula/*.rb** - Homebrew formula definitions (Ruby)
-- **scripts/update-*.py** - Python scripts that auto-update each formula by fetching latest releases/commits from GitHub
+- **Casks/*.rb** - Homebrew cask definitions for font families
+- **scripts/update-*.py** - Python scripts that auto-update each formula/cask by fetching latest releases/commits from GitHub
 
 The update workflow runs daily and creates PRs when new versions are detected. Each update script:
 1. Fetches latest version info via `gh` CLI
@@ -73,6 +77,18 @@ end
 - `omlx` forces selected native Python packages, including `watchfiles`, to build from source with headerpad linker flags so Homebrew can rewrite Mach-O install names during a HEAD reinstall. Current Homebrew does not accept `--HEAD` with `brew reinstall`; reinstall the head-only formula normally and preserve its options. Do not remove packages from `PIP_NO_BINARY` without retesting that linkage fix.
 - When `scaryrawr/omlx` changes its exact `mlx` pin, inspect optional engine metadata—especially the pinned `scaryrawr/mflux` image dependency—for incompatible bounds. Before relaxing a bound, require a clean resolver/`pip check` result and a real image-generation smoke test on the new MLX version.
 - For Python formulae that intentionally let pip resolve upstream dependencies instead of vendoring `resource` blocks, use an explicit virtualenv plus `pip install` rather than `Language::Python::Virtualenv#pip_install_and_link`, which installs with `--no-deps`. If native Python extensions fail Homebrew linkage rewriting, force those packages to build from source with headerpad linker flags and add the needed build dependencies.
+
+## Cask Notes
+
+- The `openmono`, `openmono-nerd`, and `openmono-kinky` casks install the
+  `anomalyco/openmono` TTF families into `~/Library/Fonts` with the `font`
+  stanza. The stanza moves one file per line and does not expand globs, so
+  every style is listed explicitly.
+- `scripts/update-openmono.py` rewrites the version, SHA256, and font lists of
+  all three casks from the latest upstream release zips. Run
+  `brew style Casks/` and `brew audit --cask` after editing them. To test an
+  install without touching the real font directory, use
+  `HOMEBREW_CASK_OPTS="--fontdir=<tmp dir>" brew install --cask ...`.
 
 ## Update Script Pattern
 
