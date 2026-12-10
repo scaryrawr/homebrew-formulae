@@ -1,4 +1,4 @@
-cask "openmono-kinky" do
+cask "font-openmono-kinky" do
   version "1.001"
   sha256 "b054472f69770da0dc687c1cf8f7cffefff57025dc11235cfee365725578a796"
 

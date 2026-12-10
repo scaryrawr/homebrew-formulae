@@ -1,4 +1,4 @@
-cask "openmono" do
+cask "font-openmono" do
   version "1.001"
   sha256 "9432b508cb1e7a839262616e6967c58cdafcf18d1ef6dba46d11ac3695637477"
 

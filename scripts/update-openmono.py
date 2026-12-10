@@ -10,9 +10,9 @@ REPO = "anomalyco/openmono"
 
 # Each cask tracks one OpenMono font family from the same GitHub release.
 CASKS = {
-    "Casks/openmono.rb": "OpenMono",
-    "Casks/openmono-nerd.rb": "OpenMonoNerd",
-    "Casks/openmono-kinky.rb": "OpenMonoKinky",
+    "Casks/font-openmono.rb": "OpenMono",
+    "Casks/font-openmono-nerd.rb": "OpenMonoNerd",
+    "Casks/font-openmono-kinky.rb": "OpenMonoKinky",
 }
 
 

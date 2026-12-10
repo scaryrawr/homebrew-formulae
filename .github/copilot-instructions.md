@@ -80,8 +80,9 @@ end
 
 ## Cask Notes
 
-- The `openmono`, `openmono-nerd`, and `openmono-kinky` casks install the
-  `anomalyco/openmono` TTF families with the `font` stanza. The stanza does
+- The `font-openmono`, `font-openmono-nerd`, and `font-openmono-kinky` casks
+  install the `anomalyco/openmono` TTF families with the `font` stanza. Font
+  casks use the `font-` token prefix, matching homebrew-core. The stanza does
   not expand globs; it matches one literal source path per line. Each cask
   therefore moves its family's whole `ttf` directory with
   `font "<family>-#{version}/ttf", target: "<family>"`, landing in
