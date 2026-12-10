@@ -81,11 +81,17 @@ end
 ## Cask Notes
 
 - The `openmono`, `openmono-nerd`, and `openmono-kinky` casks install the
-  `anomalyco/openmono` TTF families into `~/Library/Fonts` with the `font`
-  stanza. The stanza moves one file per line and does not expand globs, so
-  every style is listed explicitly.
-- `scripts/update-openmono.py` rewrites the version, SHA256, and font lists of
-  all three casks from the latest upstream release zips. Run
+  `anomalyco/openmono` TTF families with the `font` stanza. The stanza does
+  not expand globs; it matches one literal source path per line. Each cask
+  therefore moves its family's whole `ttf` directory with
+  `font "<family>-#{version}/ttf", target: "<family>"`, landing in
+  `~/Library/Fonts/<family>`. macOS scans the font folders recursively, so
+  the subfolders work and new upstream styles need no cask changes. Keep the
+  `target` names distinct: without them all three families would collide on
+  the default `ttf` target directory.
+- `scripts/update-openmono.py` rewrites the version and SHA256 of all three
+  casks from the latest upstream release, and refuses to write a cask whose
+  release zip stopped shipping the family's `ttf` directory. Run
   `brew style Casks/` and `brew audit --cask` after editing them. To test an
   install without touching the real font directory, use
   `HOMEBREW_CASK_OPTS="--fontdir=<tmp dir>" brew install --cask ...`.

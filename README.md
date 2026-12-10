@@ -23,12 +23,13 @@ The `magus` formula and its automatic updater have been removed because the
 upstream repository and release downloads no longer exist.
 
 The `openmono`, `openmono-nerd`, and `openmono-kinky` casks install the
-OpenMono font families from `anomalyco/openmono` releases into
-`~/Library/Fonts` with the cask `font` stanza:
-`brew install --cask scaryrawr/formulae/openmono`. The daily update workflow
-refreshes them too: `scripts/update-openmono.py` bumps each version and
-checksum and regenerates the font lists from the release zips, so new upstream
-styles are picked up automatically.
+OpenMono font families from `anomalyco/openmono` releases with the cask
+`font` stanza: `brew install --cask scaryrawr/formulae/openmono`. Each cask
+moves its family's whole `ttf` directory into its own `~/Library/Fonts`
+subfolder (`~/Library/Fonts/OpenMono` and so on); macOS scans the font
+folders recursively, so the styles are picked up and new upstream styles need
+no cask changes. The daily update workflow refreshes them too:
+`scripts/update-openmono.py` bumps each version and checksum.
 
 `zpiral` uses Zig 0.15, matching its source release. Its install test checks the
 executable without starting the hardware-dependent multitouch daemon.

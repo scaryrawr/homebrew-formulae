@@ -7,8 +7,5 @@ cask "openmono-nerd" do
   desc "Monospace family for terminals with Nerd Fonts icons"
   homepage "https://openmono.com/"
 
-  font "OpenMonoNerd-#{version}/ttf/OpenMonoNerd-Bold.ttf"
-  font "OpenMonoNerd-#{version}/ttf/OpenMonoNerd-BoldItalic.ttf"
-  font "OpenMonoNerd-#{version}/ttf/OpenMonoNerd-Italic.ttf"
-  font "OpenMonoNerd-#{version}/ttf/OpenMonoNerd-Regular.ttf"
+  font "OpenMonoNerd-#{version}/ttf", target: "OpenMonoNerd"
 end

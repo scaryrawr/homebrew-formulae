@@ -31,7 +31,7 @@ def get_latest_release(repo):
 
 
 def download_asset(url):
-    """Download a release asset; return its SHA256 and sorted TTF entry names."""
+    """Download a release asset; return its SHA256 and the sorted TTF entry names."""
     with tempfile.NamedTemporaryFile(suffix=".zip") as temp_file:
         try:
             subprocess.run(["curl", "-sLf", url, "-o", temp_file.name], check=True)
@@ -74,33 +74,18 @@ def update_cask(cask_path, family, latest_tag, latest_version):
     )
     new_sha256, ttf_entries = download_asset(url)
 
-    if not ttf_entries:
-        print(f"No TTF files found in {url}")
+    # The casks install each family's whole ttf directory, which adapts to new
+    # styles on its own. Fail loudly if a release stops shipping the directory
+    # so the updater never writes a cask that cannot install.
+    prefix = f"{family}-{latest_version}/ttf/"
+    if not any(name.startswith(prefix) for name in ttf_entries):
+        print(f"No TTF files under {prefix} in {url}")
         return False
-
-    expected_prefix = f"{family}-{latest_version}/ttf/"
-    if not all(name.startswith(expected_prefix) for name in ttf_entries):
-        print(f"Unexpected TTF layout in {url}, expected {expected_prefix}*")
-        return False
-
-    # Keep the version interpolated in the font paths so the lines are stable
-    # across releases; regenerate them so new upstream styles are installed.
-    font_lines = [
-        f'  font "{family}-#{{version}}/ttf/{name.rsplit("/", 1)[-1]}"'
-        for name in ttf_entries
-    ]
-    lines = content.split("\n")
-    font_indexes = [i for i, line in enumerate(lines) if line.startswith('  font "')]
-    if not font_indexes:
-        print(f"Could not find font stanza in {cask_path}")
-        return False
-    lines[font_indexes[0] : font_indexes[-1] + 1] = font_lines
-    new_content = "\n".join(lines)
 
     new_content = re.sub(
         r'^  version "[^"]+"$',
         f'  version "{latest_version}"',
-        new_content,
+        content,
         count=1,
         flags=re.MULTILINE,
     )
