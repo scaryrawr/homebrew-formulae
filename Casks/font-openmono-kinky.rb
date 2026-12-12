@@ -1,6 +1,6 @@
 cask "font-openmono-kinky" do
-  version "1.001"
-  sha256 "b054472f69770da0dc687c1cf8f7cffefff57025dc11235cfee365725578a796"
+  version "1.002"
+  sha256 "39d0aa4f1b31ef17d47adafa95a0c7600560587eeb833adfced2fbf24578c425"
 
   url "https://github.com/anomalyco/openmono/releases/download/v#{version}/OpenMonoKinky-#{version}.zip"
   name "OpenMono Kinky"
