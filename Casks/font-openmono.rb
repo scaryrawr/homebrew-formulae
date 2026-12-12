@@ -1,6 +1,6 @@
 cask "font-openmono" do
-  version "1.001"
-  sha256 "9432b508cb1e7a839262616e6967c58cdafcf18d1ef6dba46d11ac3695637477"
+  version "1.002"
+  sha256 "2b07d38113893d8cac6398ab05d27f360ab505d0a413eb1834df0da3ded1613b"
 
   url "https://github.com/anomalyco/openmono/releases/download/v#{version}/OpenMono-#{version}.zip"
   name "OpenMono"
