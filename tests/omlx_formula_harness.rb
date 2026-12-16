@@ -178,6 +178,8 @@ if $PROGRAM_NAME == __FILE__
     puts JSON.generate(commands: formula.commands, path: ENV.fetch("PATH", nil),
                        custom_kernel: ENV.fetch("OMLX_WITH_CUSTOM_KERNEL", nil),
                        cmake_args: ENV.fetch("CMAKE_ARGS", nil),
+                       pip_no_binary: ENV.fetch("PIP_NO_BINARY", nil),
+                       rustflags: ENV.fetch("RUSTFLAGS", nil),
                        pip_index: ENV.fetch("PIP_INDEX_URL", nil),
                        pip_find_links: ENV.fetch("PIP_FIND_LINKS", nil))
   rescue => e
