@@ -47,9 +47,13 @@ def update_devpod_formula():
         with open(formula_path, "r") as f:
             content = f.read()
 
-        version_match = re.search(r'version "([^"]+)"', content)
+        version_match = re.search(
+            rf'url "https://github\.com/{re.escape(repo)}/releases/download/'
+            r'v?([^/]+)/devpod-',
+            content,
+        )
         if not version_match:
-            print("Could not find version in devpod.rb")
+            print("Could not find release version in devpod.rb")
             return False
 
         current_version = version_match.group(1)
@@ -57,38 +61,32 @@ def update_devpod_formula():
             print(f"devpod is already up to date at {latest_version}")
             return False
 
-        new_content = re.sub(
-            r'version "[^"]+"', f'version "{latest_version}"', content
+        url_sha_regex = re.compile(
+            rf'url "https://github\.com/{re.escape(repo)}/releases/download/'
+            r'[^/]+/(?P<asset>[^"]+)"\n(?P<indent>\s*)sha256 "[^"]+"'
         )
 
-        for platform, arch in [
-            ("darwin", "arm64"),
-            ("darwin", "amd64"),
-            ("linux", "arm64"),
-            ("linux", "amd64"),
-        ]:
-            asset_name = f"devpod-{platform}-{arch}"
+        def update_asset(match):
+            asset_name = re.sub(
+                r"DevPod_[^_]+_", f"DevPod_{latest_version}_",
+                match.group("asset"),
+            )
             new_url = (
                 f"https://github.com/{repo}/releases/download/"
                 f"{latest_tag}/{asset_name}"
             )
             new_sha256 = get_sha256(new_url)
-            print(f"Updated {platform}-{arch}: {new_sha256}")
+            print(f"Updated {asset_name}: {new_sha256}")
+            return (
+                f'url "{new_url}"\n{match.group("indent")}'
+                f'sha256 "{new_sha256}"'
+            )
 
-            url_sha_regex = re.compile(
-                rf'url "https://github\.com/{re.escape(repo)}/releases/download/'
-                rf'[^/]+/{asset_name}"\n(\s*)sha256 "[^"]+"',
-                re.MULTILINE,
+        new_content, replacements = url_sha_regex.subn(update_asset, content)
+        if replacements != 7:
+            raise Exception(
+                "Expected four CLI and three desktop assets in devpod.rb"
             )
-            new_content, replacements = url_sha_regex.subn(
-                lambda match: (
-                    f'url "{new_url}"\n{match.group(1)}sha256 "{new_sha256}"'
-                ),
-                new_content,
-                count=1,
-            )
-            if replacements != 1:
-                raise Exception(f"Could not find {asset_name} in devpod.rb")
 
         with open(formula_path, "w") as f:
             f.write(new_content)

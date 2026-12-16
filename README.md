@@ -19,6 +19,15 @@ brew "<formula>"
 
 ## Maintenance
 
+`devpod` installs the CLI and desktop app on macOS (Intel and Apple Silicon)
+and Linux x86_64. Linux ARM64 installs only the CLI because upstream does not
+publish a desktop build for that platform. Launch the desktop app with
+`devpod-desktop` from a graphical session; the Linux launcher uses the AppImage's
+temporary extract-and-run mode, so FUSE is not required. Run `brew info devpod`
+for the commands to link the macOS app into Applications or add the Linux desktop
+menu entry.
+The daily updater keeps the CLI and all desktop assets on the same release.
+
 The `magus` formula and its automatic updater have been removed because the
 upstream repository and release downloads no longer exist.
 
