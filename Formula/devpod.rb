@@ -45,7 +45,7 @@ class Devpod < Formula
 
     resource("desktop").stage do
       if OS.mac?
-        prefix.install "DevPod.app"
+        prefix.install Pathname.pwd => "DevPod.app"
         (bin/"devpod-desktop").write_env_script prefix/"DevPod.app/Contents/MacOS/DevPod Desktop", {}
       else
         appimage = Dir["*.AppImage"].fetch(0)
