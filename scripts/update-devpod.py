@@ -61,34 +61,32 @@ def update_devpod_formula():
             r'version "[^"]+"', f'version "{latest_version}"', content
         )
 
-        for platform, arch in [
-            ("darwin", "arm64"),
-            ("darwin", "amd64"),
-            ("linux", "arm64"),
-            ("linux", "amd64"),
-        ]:
-            asset_name = f"devpod-{platform}-{arch}"
+        url_sha_regex = re.compile(
+            rf'url "https://github\.com/{re.escape(repo)}/releases/download/'
+            r'[^/]+/(?P<asset>[^"]+)"\n(?P<indent>\s*)sha256 "[^"]+"'
+        )
+
+        def update_asset(match):
+            asset_name = re.sub(
+                r"DevPod_[^_]+_", f"DevPod_{latest_version}_",
+                match.group("asset"),
+            )
             new_url = (
                 f"https://github.com/{repo}/releases/download/"
                 f"{latest_tag}/{asset_name}"
             )
             new_sha256 = get_sha256(new_url)
-            print(f"Updated {platform}-{arch}: {new_sha256}")
+            print(f"Updated {asset_name}: {new_sha256}")
+            return (
+                f'url "{new_url}"\n{match.group("indent")}'
+                f'sha256 "{new_sha256}"'
+            )
 
-            url_sha_regex = re.compile(
-                rf'url "https://github\.com/{re.escape(repo)}/releases/download/'
-                rf'[^/]+/{asset_name}"\n(\s*)sha256 "[^"]+"',
-                re.MULTILINE,
+        new_content, replacements = url_sha_regex.subn(update_asset, new_content)
+        if replacements != 7:
+            raise Exception(
+                "Expected four CLI and three desktop assets in devpod.rb"
             )
-            new_content, replacements = url_sha_regex.subn(
-                lambda match: (
-                    f'url "{new_url}"\n{match.group(1)}sha256 "{new_sha256}"'
-                ),
-                new_content,
-                count=1,
-            )
-            if replacements != 1:
-                raise Exception(f"Could not find {asset_name} in devpod.rb")
 
         with open(formula_path, "w") as f:
             f.write(new_content)
