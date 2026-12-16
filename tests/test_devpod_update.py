@@ -24,7 +24,7 @@ class DevpodUpdateTest(unittest.TestCase):
         (self.root / "Formula").mkdir()
         self.formula = self.root / "Formula/devpod.rb"
         content = (ROOT / "Formula/devpod.rb").read_text()
-        version = re.search(r'version "([^"]+)"', content).group(1)
+        version = re.search(r"/releases/download/v?([^/]+)/", content).group(1)
         self.original = content.replace(version, "0.0.7")
         self.formula.write_text(self.original)
         self.output = io.StringIO()
@@ -66,7 +66,6 @@ class DevpodUpdateTest(unittest.TestCase):
             )},
         )
         content = self.formula.read_text()
-        self.assertIn('version "0.0.8-rc.1"', content)
         self.assertEqual(content.count(f'sha256 "{"a" * 64}"'), 7)
         self.assertNotIn("/v0.0.7/", content)
         self.assertNotIn("DevPod_0.0.7_", content)

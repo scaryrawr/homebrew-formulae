@@ -47,19 +47,19 @@ def update_devpod_formula():
         with open(formula_path, "r") as f:
             content = f.read()
 
-        version_match = re.search(r'version "([^"]+)"', content)
+        version_match = re.search(
+            rf'url "https://github\.com/{re.escape(repo)}/releases/download/'
+            r'v?([^/]+)/devpod-',
+            content,
+        )
         if not version_match:
-            print("Could not find version in devpod.rb")
+            print("Could not find release version in devpod.rb")
             return False
 
         current_version = version_match.group(1)
         if current_version == latest_version:
             print(f"devpod is already up to date at {latest_version}")
             return False
-
-        new_content = re.sub(
-            r'version "[^"]+"', f'version "{latest_version}"', content
-        )
 
         url_sha_regex = re.compile(
             rf'url "https://github\.com/{re.escape(repo)}/releases/download/'
@@ -82,7 +82,7 @@ def update_devpod_formula():
                 f'sha256 "{new_sha256}"'
             )
 
-        new_content, replacements = url_sha_regex.subn(update_asset, new_content)
+        new_content, replacements = url_sha_regex.subn(update_asset, content)
         if replacements != 7:
             raise Exception(
                 "Expected four CLI and three desktop assets in devpod.rb"
