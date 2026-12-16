@@ -132,7 +132,7 @@ class Omlx < Formula
     # macOS 27 requires the source-build exception below.
     ENV.append "LDFLAGS", "-Wl,-headerpad_max_install_names"
     ENV.append "RUSTFLAGS", "-C link-arg=-Wl,-headerpad_max_install_names"
-    no_binary = "cohere_melody,nh3,pydantic-core,rpds-py,tiktoken,watchfiles"
+    no_binary = "cohere_melody,llguidance,nh3,pydantic-core,rpds-py,tiktoken,watchfiles"
     if MacOS.version >= :golden_gate
       # macOS 27's dyld rejects prebuilt Rust wheels whose LINKEDIT string
       # pool is only 4-byte aligned. Build tokenizers locally without strip.

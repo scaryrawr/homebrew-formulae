@@ -109,6 +109,19 @@ class OmlxFormulaTest(unittest.TestCase):
         self.assertNotIn('resource "mlx-audio"', FORMULA.read_text())
         self.assertIn([pip, "check"], state["commands"])
 
+    def test_llguidance_builds_from_source_with_relocatable_headers(self):
+        for options in ("", "grammar,audio,custom-kernel"):
+            with self.subTest(options=options):
+                if (self.root / "prefix").exists():
+                    shutil.rmtree(self.root / "prefix")
+                result, state = self.run_formula(options=options)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("llguidance", state["pip_no_binary"].split(","))
+                self.assertIn(
+                    "-C link-arg=-Wl,-headerpad_max_install_names",
+                    state["rustflags"],
+                )
+
     def test_absent_and_moved_required_kernels_fail_before_venv(self):
         for kernel in KERNELS:
             source = self.root / "source/omlx/custom_kernels" / kernel / "csrc"
