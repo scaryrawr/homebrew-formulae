@@ -16,6 +16,7 @@ class Omlx < Formula
   depends_on macos: :sequoia
   # Misaki, required by --with-audio, does not support Python 3.13.
   depends_on "python@3.11"
+  depends_on "scaryrawr/formulae/actual-server" => :optional
 
   # Preserve native libraries in the venv from Homebrew's clean pass. This
   # also avoids macOS 27's `strip` corrupting their Mach-O dynamic offsets
@@ -57,6 +58,10 @@ class Omlx < Formula
   end
 
   def install
+    if build.with?("actual-server") && !(buildpath/"omlx/engine/llama_cpp.py").file?
+      odie "--with-actual-server requires an oMLX revision with the GGUF engine"
+    end
+
     # Homebrew disables user pip configuration inside formula builds. Forward
     # its supported package-index setting to pip and build-isolation subprocesses.
     ENV["PIP_INDEX_URL"] = ENV["HOMEBREW_PIP_INDEX_URL"] if ENV["HOMEBREW_PIP_INDEX_URL"].present?
@@ -342,6 +347,14 @@ class Omlx < Formula
     system libexec/"bin/python", "-c", "import sys; assert sys.version_info[:2] == (3, 11)"
     system libexec/"bin/python", "-c", "import importlib.metadata; importlib.metadata.version('omlx')"
     system libexec/"bin/pip", "check"
+    if build.with?("actual-server")
+      system libexec/"bin/python", "-c", <<~PYTHON
+        from pathlib import Path
+        from omlx.engine.llama_cpp import find_llama_binary
+        expected = Path("#{formula_opt_bin("scaryrawr/formulae/actual-server")}") / "actual-server"
+        assert expected.samefile(find_llama_binary("actual", None))
+      PYTHON
+    end
     if build.with?("audio")
       system libexec/"bin/python", "-c", "from misaki import en; import spacy; spacy.load('en_core_web_sm')"
     end

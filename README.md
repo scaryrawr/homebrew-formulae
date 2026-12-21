@@ -54,6 +54,14 @@ required by `mlx-vlm`. `--with-audio` adds the optional audio dependencies and
 bundled spaCy model without reinstalling `mlx-audio` from a separate formula pin.
 Both installation and `brew test` run `pip check` to detect dependency conflicts.
 
+To serve GGUF models with [Actual](https://github.com/actual-computer/actual-cpp),
+install `brew install --HEAD --with-actual-server scaryrawr/formulae/omlx`.
+If you already run a GGUF-capable oMLX build, install just the helper with
+`brew install scaryrawr/formulae/actual-server`. The helper is optional and
+leaves upstream's `llama-server` executable in place. Choose **Actual** in
+the model's **Advanced** settings. The formula pins the revision used by
+the oMLX macOS app and builds it locally with Metal for Apple Silicon.
+
 To reinstall head-only `omlx`, use `brew reinstall scaryrawr/formulae/omlx`
 without `--HEAD`; Homebrew preserves the installed build options. If virtualenv
 creation fails before pip runs, verify the Homebrew Python executable works and
