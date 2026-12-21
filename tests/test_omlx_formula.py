@@ -60,6 +60,19 @@ class OmlxFormulaTest(unittest.TestCase):
         output = result.stdout if result.returncode == 0 else result.stderr
         return result, json.loads(output.splitlines()[-1])
 
+    def test_actual_server_requires_gguf_engine_only_when_selected(self):
+        result, state = self.run_formula(options="actual-server")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("requires an oMLX revision with the GGUF engine", state["error"])
+        self.assertEqual(state["commands"], [])
+
+        engine = self.root / "source/omlx/engine/llama_cpp.py"
+        engine.parent.mkdir(parents=True)
+        engine.touch()
+        result, state = self.run_formula(options="actual-server")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(state["commands"][0][1:3], ["-m", "venv"])
+
     def test_modern_layout_and_requested_options(self):
         result, state = self.run_formula()
         self.assertEqual(result.returncode, 0, result.stderr)
