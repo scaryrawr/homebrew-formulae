@@ -1,8 +1,8 @@
 class Blood < Formula
   desc "Compiler and standard library for the Blood programming language"
   homepage "https://github.com/anomalyco/blood"
-  url "https://github.com/anomalyco/blood/releases/download/v0.0.19/blood-0.0.19-macos-arm64.tar.gz"
-  sha256 "7cbb55dae59d7224e2d1fb1c6a204a4d360105c258f7a8a0e463637ced922128"
+  url "https://github.com/anomalyco/blood/releases/download/v0.0.20/blood-0.0.20-macos-arm64.tar.gz"
+  sha256 "37dc883a2d77a5331526331da3afc10ed796ebaae739c5d676e05614f3cd4d92"
   license "MIT"
 
   depends_on arch: :arm64
