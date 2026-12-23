@@ -12,6 +12,7 @@ class Omlx < Formula
   option "with-grammar", "Install xgrammar for structured output (requires torch, ~2GB)"
 
   depends_on "rust" => :build
+  depends_on "scaryrawr/formulae/blood" => :build
   depends_on arch: :arm64
   depends_on macos: :sequoia
   # Misaki, required by --with-audio, does not support Python 3.13.
