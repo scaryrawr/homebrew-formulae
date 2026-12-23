@@ -81,6 +81,13 @@ jobs:
         run: |
           python scripts/update-openmono.py
 
+      - name: Update blood formula
+        id: update-blood
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/update-blood.py
+
       - name: Check for changes
         id: check-changes
         run: |
