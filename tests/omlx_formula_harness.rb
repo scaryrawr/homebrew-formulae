@@ -66,6 +66,7 @@ module OmlxFormulaHarness
   module Utils
     def self.safe_popen_read(*args)
       return "#{ENV.fetch("TEST_ROOT")}/prefix/libexec/site-packages\n" if args.include?("-c")
+
       if args.last.to_s.end_with?("/torch/lib/libomp.dylib")
         return "cmd LC_ID_DYLIB" if args.include?("-l")
         return "/opt/llvm-openmp/lib/libomp.dylib" if args.include?("-D")
@@ -150,11 +151,11 @@ module OmlxFormulaHarness
       site = libexec / "site-packages/cohere_melody"
       site.mkpath
       (site / "cohere_melody.so").write("")
-      if with?("grammar")
-        torch_lib = libexec / "site-packages/torch/lib"
-        torch_lib.mkpath
-        (torch_lib / "libomp.dylib").write("")
-      end
+      return unless with?("grammar")
+
+      torch_lib = libexec / "site-packages/torch/lib"
+      torch_lib.mkpath
+      (torch_lib / "libomp.dylib").write("")
     end
 
     def resource(_name)
