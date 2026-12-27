@@ -73,6 +73,24 @@ class OmlxFormulaTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(state["commands"][0][1:3], ["-m", "venv"])
 
+    def test_bloomlx_links_only_its_own_command_with_all_options(self):
+        engine = self.root / "source/omlx/engine/llama_cpp.py"
+        engine.parent.mkdir(parents=True)
+        engine.touch()
+        result, state = self.run_formula(
+            options="actual-server,audio,grammar,custom-kernel",
+            formula=ROOT / "Formula/bloomlx.rb",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(state["custom_kernel"], "1")
+        self.assertEqual(state["commands"][1][-1], str(self.root / "source") + "[grammar]")
+        self.assertIn("misaki>=0.9.4", state["commands"][3])
+        self.assertEqual(
+            os.readlink(self.root / "prefix/bin/bloomlx"),
+            str(self.root / "prefix/libexec/bin/bloomlx"),
+        )
+        self.assertFalse((self.root / "prefix/bin/omlx").is_symlink())
+
     def test_modern_layout_and_requested_options(self):
         result, state = self.run_formula()
         self.assertEqual(result.returncode, 0, result.stderr)
