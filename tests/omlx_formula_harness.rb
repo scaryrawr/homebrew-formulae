@@ -78,8 +78,8 @@ module OmlxFormulaHarness
 
   # Records install commands while retaining the formula's own control flow.
   class Formula
-    [:desc, :homepage, :url, :sha256, :license, :head, :option, :depends_on, :skip_clean, :resource, :service, :post_install_steps,
-     :test].each do |name|
+    [:desc, :homepage, :url, :sha256, :license, :head, :option, :depends_on, :skip_clean, :resource, :service,
+     :post_install_steps, :test].each do |name|
       define_singleton_method(name) { |*_args| nil }
     end
 
@@ -190,7 +190,11 @@ if $PROGRAM_NAME == __FILE__
     end
   end
   load ARGV.fetch(0)
-  formula = defined?(Bloomlx) ? Bloomlx.new : Omlx.new
+  formula = if defined?(Bloomlx)
+    Bloomlx.new
+  else
+    Omlx.new
+  end
   begin
     formula.install
     puts JSON.generate(commands: formula.commands, path: ENV.fetch("PATH", nil),
