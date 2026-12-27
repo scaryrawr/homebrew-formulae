@@ -19,6 +19,9 @@ class Omlx < Formula
   depends_on "python@3.11"
   depends_on "scaryrawr/formulae/actual-server" => :optional
 
+  # Rewriting wheel dylib IDs can invalidate their signatures on macOS 27.
+  preserve_rpath
+
   # Preserve native libraries in the venv from Homebrew's clean pass. This
   # also avoids macOS 27's `strip` corrupting their Mach-O dynamic offsets
   # (llvm/llvm-project#203678).
@@ -200,6 +203,9 @@ class Omlx < Formula
     rewrite_install_name "#{site_packages}/mlx/lib/libmlx.dylib",
                          "@rpath/libjaccl.dylib",
                          "@loader_path/libjaccl.dylib"
+    omp = "#{site_packages}/torch/lib/libomp.dylib"
+    # PyTorch ships libomp with an absolute build-time ID, unlike its other dylibs.
+    rewrite_dylib_id omp, "@rpath/libomp.dylib" if File.exist?(omp)
     if build.with?("audio")
       rewrite_install_name "#{site_packages}/numba/np/ufunc/omppool.cpython-311-darwin.so",
                            "@rpath/libomp.dylib",
@@ -305,6 +311,8 @@ class Omlx < Formula
                   ],
                   check=True,
               )
+
+      subprocess.run([sys.executable, "-I", "-c", "import omlx.server"], check=True)
     PYTHON
 
     bin.install_symlink libexec/"bin/omlx"
@@ -348,6 +356,8 @@ class Omlx < Formula
     system libexec/"bin/python", "-c", "import sys; assert sys.version_info[:2] == (3, 11)"
     system libexec/"bin/python", "-c", "import importlib.metadata; importlib.metadata.version('omlx')"
     system libexec/"bin/pip", "check"
+    system libexec/"bin/python", "-I", "-c", "import omlx.server"
+    system libexec/"bin/python", "-I", "-c", "import xgrammar" if build.with?("grammar")
     if build.with?("actual-server")
       system libexec/"bin/python", "-c", <<~PYTHON
         from pathlib import Path
