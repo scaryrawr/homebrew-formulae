@@ -78,7 +78,7 @@ module OmlxFormulaHarness
 
   # Records install commands while retaining the formula's own control flow.
   class Formula
-    [:desc, :homepage, :license, :head, :option, :depends_on, :skip_clean, :resource, :service, :post_install_steps,
+    [:desc, :homepage, :url, :sha256, :license, :head, :option, :depends_on, :skip_clean, :resource, :service, :post_install_steps,
      :test].each do |name|
       define_singleton_method(name) { |*_args| nil }
     end
@@ -190,11 +190,11 @@ if $PROGRAM_NAME == __FILE__
     end
   end
   load ARGV.fetch(0)
-  formula = Omlx.new
+  formula = defined?(Bloomlx) ? Bloomlx.new : Omlx.new
   begin
     formula.install
     puts JSON.generate(commands: formula.commands, path: ENV.fetch("PATH", nil),
-                       preserve_rpath: Omlx.preserve_rpath?,
+                       preserve_rpath: formula.class.preserve_rpath?,
                        custom_kernel: ENV.fetch("OMLX_WITH_CUSTOM_KERNEL", nil),
                        cmake_args: ENV.fetch("CMAKE_ARGS", nil),
                        pip_no_binary: ENV.fetch("PIP_NO_BINARY", nil),
