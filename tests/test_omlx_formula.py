@@ -122,6 +122,43 @@ class OmlxFormulaTest(unittest.TestCase):
         self.assertNotIn('resource "mlx-audio"', FORMULA.read_text())
         self.assertIn([pip, "check"], state["commands"])
 
+    def test_grammar_preserves_wheel_install_names(self):
+        result, state = self.run_formula(options="grammar")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(state["preserve_rpath"])
+        omp = str(self.root / "prefix/libexec/site-packages/torch/lib/libomp.dylib")
+        rewrite = ["/usr/bin/install_name_tool", "-id", "@rpath/libomp.dylib", omp]
+        index = state["commands"].index(rewrite)
+        self.assertEqual(state["commands"][index + 1], [
+            "/usr/bin/codesign", "--force", "--sign", "-", omp,
+        ])
+
+    def test_postinstall_requires_the_server_to_import(self):
+        result, _ = self.run_formula(options="")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        postinstall = self.root / "prefix/libexec/post-install.py"
+        code = f"""
+import runpy
+import subprocess
+import sys
+from unittest.mock import patch
+
+command = [sys.executable, '-I', '-c', 'import omlx.server']
+failure = subprocess.CalledProcessError(-9, command)
+with patch('subprocess.run', side_effect=failure) as run:
+    try:
+        runpy.run_path({str(postinstall)!r})
+    except subprocess.CalledProcessError as error:
+        assert error is failure
+    else:
+        raise AssertionError('server import failure was not propagated')
+    run.assert_called_once_with(command, check=True)
+"""
+        check = subprocess.run(
+            [sys.executable, "-c", code], capture_output=True, text=True,
+        )
+        self.assertEqual(check.returncode, 0, check.stderr)
+
     def test_llguidance_builds_from_source_with_relocatable_headers(self):
         for options in ("", "grammar,audio,custom-kernel"):
             with self.subTest(options=options):

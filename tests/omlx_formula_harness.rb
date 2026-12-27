@@ -66,6 +66,10 @@ module OmlxFormulaHarness
   module Utils
     def self.safe_popen_read(*args)
       return "#{ENV.fetch("TEST_ROOT")}/prefix/libexec/site-packages\n" if args.include?("-c")
+      if args.last.to_s.end_with?("/torch/lib/libomp.dylib")
+        return "cmd LC_ID_DYLIB" if args.include?("-l")
+        return "/opt/llvm-openmp/lib/libomp.dylib" if args.include?("-D")
+      end
 
       ""
     end
@@ -76,6 +80,14 @@ module OmlxFormulaHarness
     [:desc, :homepage, :license, :head, :option, :depends_on, :skip_clean, :resource, :service, :post_install_steps,
      :test].each do |name|
       define_singleton_method(name) { |*_args| nil }
+    end
+
+    def self.preserve_rpath
+      @preserve_rpath = true
+    end
+
+    def self.preserve_rpath?
+      @preserve_rpath == true
     end
 
     include FileUtils
@@ -138,6 +150,11 @@ module OmlxFormulaHarness
       site = libexec / "site-packages/cohere_melody"
       site.mkpath
       (site / "cohere_melody.so").write("")
+      if with?("grammar")
+        torch_lib = libexec / "site-packages/torch/lib"
+        torch_lib.mkpath
+        (torch_lib / "libomp.dylib").write("")
+      end
     end
 
     def resource(_name)
@@ -176,6 +193,7 @@ if $PROGRAM_NAME == __FILE__
   begin
     formula.install
     puts JSON.generate(commands: formula.commands, path: ENV.fetch("PATH", nil),
+                       preserve_rpath: Omlx.preserve_rpath?,
                        custom_kernel: ENV.fetch("OMLX_WITH_CUSTOM_KERNEL", nil),
                        cmake_args: ENV.fetch("CMAKE_ARGS", nil),
                        pip_no_binary: ENV.fetch("PIP_NO_BINARY", nil),
