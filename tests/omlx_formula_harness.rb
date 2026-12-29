@@ -190,11 +190,7 @@ if $PROGRAM_NAME == __FILE__
     end
   end
   load ARGV.fetch(0)
-  formula = if defined?(Bloomlx)
-    Bloomlx.new
-  else
-    Omlx.new
-  end
+  formula = Omlx.new
   begin
     formula.install
     puts JSON.generate(commands: formula.commands, path: ENV.fetch("PATH", nil),
