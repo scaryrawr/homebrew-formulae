@@ -13,17 +13,6 @@ tap "scaryrawr/formulae"
 brew "<formula>"
 ```
 
-## bloomlx
-
-Install [bloomlx](https://github.com/scaryrawr/bloomlx) on Apple Silicon with macOS 15 or later:
-
-```sh
-brew install scaryrawr/formulae/bloomlx
-bloomlx serve --model-dir ~/.models
-```
-
-The formula builds the Blood runtime in a dedicated Python environment. Add `--with-custom-kernel` for the optional Metal kernels with full Xcode. `--with-audio`, `--with-grammar` and `--with-actual-server` are also available. The dashboard defaults to `http://127.0.0.1:8001/admin`. Settings and runtime caches live in `~/.bloomlx`. After stopping the foreground server, use `brew services start bloomlx` to run it in the background. The `omlx` service is managed separately.
-
 ## Documentation
 
 `brew help`, `man brew` or check [Homebrew's documentation](https://docs.brew.sh).
