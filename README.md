@@ -19,6 +19,11 @@ brew "<formula>"
 
 ## Maintenance
 
+The tap checks daily for stable releases of `devpod`, `navigit`, `sl`, and
+`zpiral`, as well as new OpenMono casks. Run **Update Formula Versions** from
+the tap's Actions tab to check immediately. The workflow uses the tap's built-in
+`GITHUB_TOKEN` and opens a PR when a pin changes.
+
 `devpod` installs the CLI and desktop app on macOS (Intel and Apple Silicon)
 and Linux x86_64. Linux ARM64 installs only the CLI because upstream does not
 publish a desktop build for that platform. Launch the desktop app with
@@ -54,6 +59,18 @@ required by `mlx-vlm`. `--with-audio` adds the optional audio dependencies and
 bundled spaCy model without reinstalling `mlx-audio` from a separate formula pin.
 Both installation and `brew test` run `pip check` to detect dependency conflicts.
 
+Before installing or rebuilding `omlx`, make its Blood compiler dependency
+available from the official tap. If you already installed Blood from this tap,
+run these commands before `brew update` so Homebrew can migrate the installation:
+
+```sh
+brew tap anomalyco/tap
+brew trust --formula anomalyco/tap/blood
+```
+
+Homebrew installs `anomalyco/tap/blood` to build the oMLX CPU extension.
+For standalone use, run `brew install anomalyco/tap/blood`.
+
 To serve GGUF models with [Actual](https://github.com/actual-computer/actual-cpp),
 install `brew install --HEAD --with-actual-server scaryrawr/formulae/omlx`.
 If you already run a GGUF-capable oMLX build, install just the helper with
@@ -66,11 +83,6 @@ To reinstall head-only `omlx`, use `brew reinstall scaryrawr/formulae/omlx`
 without `--HEAD`; Homebrew preserves the installed build options. If virtualenv
 creation fails before pip runs, verify the Homebrew Python executable works and
 repair an incomplete Python installation with `brew reinstall python@3.11`.
-
-Homebrew builds of oMLX use `anomalyco/tap/blood` to compile the CPU extension.
-Run `brew tap anomalyco/tap` before installing oMLX. If Homebrew requires trust
-for the dependency, run `brew trust --formula anomalyco/tap/blood`.
-For standalone use, run `brew install anomalyco/tap/blood`.
 
 `omlx --with-custom-kernel` builds the five consolidated native kernel packages
 (`attention`, `lowbit`, `oqh`, `quant_matmul`, and `sparse_index`) using MLX's
