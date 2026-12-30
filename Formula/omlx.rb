@@ -11,8 +11,8 @@ class Omlx < Formula
          "Build native custom kernels for Bonsai, GLM-5.2, MiniMax M3 and Qwen3.5/3.6/4 acceleration"
   option "with-grammar", "Install xgrammar for structured output (requires torch, ~2GB)"
 
+  depends_on "anomalyco/tap/blood" => :build
   depends_on "rust" => :build
-  depends_on "scaryrawr/formulae/blood" => :build
   depends_on arch: :arm64
   depends_on macos: :sequoia
   # Misaki, required by --with-audio, does not support Python 3.13.

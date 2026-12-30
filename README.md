@@ -67,9 +67,10 @@ without `--HEAD`; Homebrew preserves the installed build options. If virtualenv
 creation fails before pip runs, verify the Homebrew Python executable works and
 repair an incomplete Python installation with `brew reinstall python@3.11`.
 
-Every oMLX build uses `scaryrawr/formulae/blood` to compile its CPU extension.
-Homebrew installs it as a build dependency. For standalone use, run
-`brew install scaryrawr/formulae/blood` on an Apple Silicon Mac with macOS 15+.
+Homebrew builds of oMLX use `anomalyco/tap/blood` to compile the CPU extension.
+Run `brew tap anomalyco/tap` before installing oMLX. If Homebrew requires trust
+for the dependency, run `brew trust --formula anomalyco/tap/blood`.
+For standalone use, run `brew install anomalyco/tap/blood`.
 
 `omlx --with-custom-kernel` builds the five consolidated native kernel packages
 (`attention`, `lowbit`, `oqh`, `quant_matmul`, and `sparse_index`) using MLX's
