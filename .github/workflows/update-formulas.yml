@@ -39,33 +39,12 @@ jobs:
         run: |
           python scripts/update-zpiral.py
 
-      - name: Update claudio formula
-        id: update-claudio
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python scripts/update-claudio.py
-
-      - name: Update olaunch formula
-        id: update-olaunch
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python scripts/update-olaunch.py
-
       - name: Update navigit formula
         id: update-navigit
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python scripts/update-navigit.py
-
-      - name: Update smahtutils formula
-        id: update-smahtutils
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python scripts/update-smahtutils.py
 
       - name: Update devpod formula
         id: update-devpod
@@ -80,13 +59,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python scripts/update-openmono.py
-
-      - name: Update blood formula
-        id: update-blood
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python scripts/update-blood.py
 
       - name: Check for changes
         id: check-changes
