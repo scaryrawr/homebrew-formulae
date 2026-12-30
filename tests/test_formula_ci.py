@@ -53,6 +53,8 @@ class FormulaCITest(unittest.TestCase):
         self.assertEqual(commands, [
             ["test-bot", "--only-formulae", "--testing-formulae=zpiral,sl",
              "--added-formulae=sl", "--deleted-formulae=magus"],
+            ["tap", "anomalyco/tap"],
+            ["trust", "--formula", "anomalyco/tap/blood"],
             ["install", "--HEAD", "--build-from-source", "--with-audio",
              "scaryrawr/formulae/omlx"],
             ["test", "omlx"],
@@ -63,9 +65,13 @@ class FormulaCITest(unittest.TestCase):
             with self.subTest(name=name):
                 result, commands = self.run_ci(testing=name, added=name)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual([command[0] for command in commands],
-                                 ["install", "test"])
-                self.assertIn("--with-audio", commands[0])
+                self.assertEqual(commands, [
+                    ["tap", "anomalyco/tap"],
+                    ["trust", "--formula", "anomalyco/tap/blood"],
+                    ["install", "--HEAD", "--build-from-source", "--with-audio",
+                     "scaryrawr/formulae/omlx"],
+                    ["test", "omlx"],
+                ])
 
     def test_unsupported_runners_still_test_stable_formulae(self):
         for os_name, arch in (("Linux", "X64"), ("macOS", "X64")):
@@ -94,8 +100,8 @@ class FormulaCITest(unittest.TestCase):
         self.assertEqual(commands, [])
 
     def test_failures_propagate(self):
-        for command, expected_calls in (("test-bot", 1), ("install", 2),
-                                        ("test", 3)):
+        for command, expected_calls in (("test-bot", 1), ("tap", 2),
+                                        ("trust", 3), ("install", 4), ("test", 5)):
             with self.subTest(command=command):
                 result, commands = self.run_ci(
                     testing="zpiral,omlx", fail_command=command,

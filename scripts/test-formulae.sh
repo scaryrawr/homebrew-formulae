@@ -40,6 +40,8 @@ if [[ ",${TESTING_FORMULAE}," == *,omlx,* || ",${TESTING_FORMULAE}," == *,scaryr
 then
   if [[ "${RUNNER_OS?}" == "macOS" && "${RUNNER_ARCH?}" == "ARM64" ]]
   then
+    brew tap anomalyco/tap
+    brew trust --formula anomalyco/tap/blood
     brew install --HEAD --build-from-source --with-audio scaryrawr/formulae/omlx
     brew test omlx
   else
